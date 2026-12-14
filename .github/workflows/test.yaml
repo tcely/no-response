@@ -8,6 +8,9 @@ on:
 jobs:
   unitTest:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: 'bash'
     steps:
       - name: Checkout
         id: checkout
@@ -19,7 +22,6 @@ jobs:
 
       - name: Regenerate lockfile (Dependabot only)
         if: startsWith(github.head_ref, 'dependabot/')
-        shell: bash
         run: bun install --lockfile-only
 
       - name: Upload regenerated bun.lock
@@ -33,19 +35,16 @@ jobs:
           path: bun.lock
 
       - name: Ensure bun.lock exists
-        shell: bash
         run: |
           # Ensure a lockfile exists for the frozen install
           test -s bun.lock || bun install --lockfile-only
 
       - name: Install dependencies
-        shell: bash
         run: |
           # Install all dependencies (including dev) for CI/Tests
           bun install --frozen-lockfile
 
       - name: Test & Build Binary
-        shell: bash
         run: |
           # Run lint, format check, and bun test via your 'ci' script
           bun run ci
